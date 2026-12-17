@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Practice recognizing musical intervals with a playable ear-training game.">
+  <title>Ear Lab | Piano by Ear</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #101b22;
+      --panel: #192a33;
+      --line: #48616a;
+      --text: #fef6e8;
+      --muted: #c1d0d2;
+      --accent: #ffc083;
+      --correct: #bce3b2;
+      --wrong: #fbc1b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at 83% 0%, #233b45, var(--night) 57%);
+      color: var(--text);
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+    .shell { width: min(100% - 3rem, 67rem); margin-inline: auto; }
+    header { border-bottom: 1px solid var(--line); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 4rem; gap: 1rem; }
+    a { color: var(--accent); text-underline-offset: .24em; }
+    a:hover { color: #ffddba; }
+    a:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .game-title { font: normal 1.45rem Georgia, serif; }
+    main { padding-block: clamp(1.6rem, 4vw, 3.35rem); }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1, h2 { font-family: Georgia, serif; font-weight: normal; line-height: 1; }
+    h1 { font-size: clamp(3.2rem, 7vw, 5.3rem); letter-spacing: -.07em; }
+    h2 { font-size: 1.72rem; letter-spacing: -.04em; }
+    .lead { margin-top: .5rem; color: var(--muted); font-size: 1.1rem; }
+    .game-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1rem; margin-top: 1.5rem; }
+    .stage, .settings { min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: .85rem; padding: clamp(1rem, 2.3vw, 1.6rem); }
+    .stage-heading, .controls, .round-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+    .stage-heading { justify-content: space-between; }
+    #round-label { color: var(--muted); font-size: .94rem; }
+    .keyboard { position: relative; display: flex; height: clamp(5.25rem, 12vw, 8.4rem); margin-block: 1.12rem .95rem; border-radius: .42rem; overflow: hidden; background: #091418; }
+    .white-key, .black-key { border: 1px solid #344048; border-radius: 0 0 .3rem .3rem; }
+    .white-key { flex: 1; background: #fff7e8; box-shadow: inset 0 -.32rem 0 #e4d7c5; }
+    .black-key { position: absolute; z-index: 1; top: 0; height: 61%; width: 4.5%; transform: translateX(-50%); background: #202a32; box-shadow: 0 .11rem .3rem #101b22; }
+    .keyboard .first-note { background: #ffc083; box-shadow: inset 0 0 0 2px #9b5b21; }
+    .keyboard .second-note { background: #a3dbd4; box-shadow: inset 0 0 0 2px #397872; }
+    button, select {
+      min-height: 2.65rem;
+      border: 1px solid var(--line);
+      border-radius: .45rem;
+      padding: .54rem .75rem;
+      background: #12232b;
+      color: var(--text);
+      font: inherit;
+    }
+    button { cursor: pointer; font-weight: 650; }
+    button:disabled { cursor: default; opacity: .6; }
+    button:hover:enabled { border-color: var(--accent); }
+    .primary { border-color: var(--accent); background: var(--accent); color: #25221c; }
+    .primary:hover:enabled { background: #ffd7ab; }
+    .feedback { min-height: 3.7rem; padding-block: .75rem .65rem; color: var(--muted); }
+    .feedback.good { color: var(--correct); }
+    .feedback.miss { color: var(--wrong); }
+    .answer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+    .answer-grid button { line-height: 1.25; }
+    .answer-grid .right { background: #264836; border-color: #8ece9b; color: #e6ffdb; opacity: 1; }
+    .answer-grid .picked-wrong { background: #512d30; border-color: #f1a49d; color: #ffe5e1; opacity: 1; }
+    .round-actions { justify-content: flex-end; margin-top: .95rem; }
+    .settings h2 { margin-bottom: .8rem; }
+    .settings label { display: block; margin-top: .8rem; color: var(--muted); font-weight: 600; }
+    .settings select {
+      width: 100%;
+      margin-top: .3rem;
+      padding-right: 2rem;
+      appearance: none;
+      cursor: pointer;
+      background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+      background-position: right 1rem center, right .65rem center;
+      background-size: .35rem .35rem;
+      background-repeat: no-repeat;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; border-top: 1px solid var(--line); margin-top: 1.3rem; padding-top: 1.05rem; }
+    .stats dt { font-size: .86rem; color: var(--muted); }
+    .stats dd { color: var(--accent); font: 1.75rem Georgia, serif; }
+    .shortcut { color: var(--muted); margin-top: .85rem; font-size: .93rem; }
+    @media (max-width: 730px) {
+      .shell { width: calc(100% - 1.5rem); }
+      .game-layout { grid-template-columns: 1fr; }
+      .keyboard { height: 6rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell topbar">
+      <span class="game-title">Ear Lab</span>
+      <a href="scratch.html">Back to Piano by Ear</a>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Train your ear</h1>
+    <p class="lead">Listen to two notes and name the interval between them.</p>
+    <div class="game-layout">
+      <section class="stage" aria-labelledby="challenge-title">
+        <div class="stage-heading">
+          <h2 id="challenge-title">Interval challenge</h2>
+          <span id="round-label">Round 1</span>
+        </div>
+        <div class="keyboard" id="keyboard" aria-hidden="true"></div>
+        <div class="controls">
+          <button type="button" id="play" class="primary">Play notes</button>
+          <button type="button" id="anchor-note">Play lower note</button>
+        </div>
+        <p class="feedback" id="feedback" role="status" aria-atomic="true">Play the notes to unlock your choices.</p>
+        <div class="answer-grid" id="answers" role="group" aria-label="Answer choices"></div>
+        <div class="round-actions">
+          <button type="button" id="next" disabled>Next round</button>
+        </div>
+        <noscript><p>Enable JavaScript to play the interval challenge.</p></noscript>
+      </section>
+      <aside class="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">Practice settings</h2>
+        <label for="level">Interval set</label>
+        <select id="level">
+          <option value="foundations">Foundations · 4 intervals</option>
+          <option value="full">Chromatic · 12 intervals</option>
+        </select>
+        <label for="direction">Play the notes</label>
+        <select id="direction">
+          <option value="up">Low to high</option>
+          <option value="down">High to low</option>
+          <option value="together">Together</option>
+        </select>
+        <dl class="stats" aria-label="Session results">
+          <div><dt>Correct</dt><dd id="score">0/0</dd></div>
+          <div><dt>Streak</dt><dd id="streak">0</dd></div>
+          <div><dt>Best</dt><dd id="best">0</dd></div>
+        </dl>
+        <p class="shortcut">Press Space to play the pair, or use Tab to move through the choices.</p>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const intervals = [
+      'Minor second', 'Major second', 'Minor third', 'Major third',
+      'Perfect fourth', 'Tritone', 'Perfect fifth', 'Minor sixth',
+      'Major sixth', 'Minor seventh', 'Major seventh', 'Octave'
+    ];
+    const foundations = [3, 4, 7, 12];
+    const noteNames = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+    const firstKey = 48;
+    const lastKey = 71;
+    const keys = new Map();
+    const keyboard = document.getElementById('keyboard');
+    const playButton = document.getElementById('play');
+    const anchorButton = document.getElementById('anchor-note');
+    const nextButton = document.getElementById('next');
+    const feedback = document.getElementById('feedback');
+    const answers = document.getElementById('answers');
+    const level = document.getElementById('level');
+    const direction = document.getElementById('direction');
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+    let audioContext;
+    let oscillators = [];
+    let playbackRequest = 0;
+    let round;
+    let played = false;
+    let answered = false;
+    let correct = 0;
+    let attempts = 0;
+    let streak = 0;
+    let best = 0;
+
+    function drawKeyboard() {
+      let whiteKeys = 0;
+      for (let note = firstKey; note <= lastKey; note++) {
+        const key = document.createElement('span');
+        if (noteNames[note % 12].includes('♯')) {
+          key.className = 'black-key';
+          key.style.left = (whiteKeys / 14 * 100) + '%';
+        } else {
+          key.className = 'white-key';
+          whiteKeys++;
+        }
+        keys.set(note, key);
+        keyboard.append(key);
+      }
+    }
+
+    function noteName(note) {
+      return noteNames[note % 12] + (Math.floor(note / 12) - 1);
+    }
+
+    function setFeedback(message, result = '') {
+      feedback.textContent = message;
+      feedback.className = result ? 'feedback ' + result : 'feedback';
+    }
+
+    function stopPlayback() {
+      playbackRequest++;
+      for (const oscillator of oscillators) oscillator.stop();
+      oscillators = [];
+    }
+
+    function startRound() {
+      stopPlayback();
+      for (const key of keys.values()) key.classList.remove('first-note', 'second-note');
+      const choices = level.value === 'foundations' ? foundations : intervals.map((_, index) => index + 1);
+      const low = firstKey + Math.floor(Math.random() * 12);
+      const semitones = choices[Math.floor(Math.random() * choices.length)];
+      round = { low, high: low + semitones, semitones };
+      played = false;
+      answered = false;
+      document.getElementById('round-label').textContent = 'Round ' + (attempts + 1);
+      nextButton.disabled = true;
+      playButton.textContent = 'Play notes';
+      setFeedback('Play the notes to unlock your choices.');
+      answers.replaceChildren();
+      for (const choice of choices) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = intervals[choice - 1];
+        button.dataset.interval = choice;
+        button.disabled = true;
+        button.addEventListener('click', () => checkAnswer(choice, button));
+        answers.append(button);
+      }
+    }
+
+    function playTone(note, startTime) {
+      const frequency = 440 * Math.pow(2, (note - 69) / 12);
+      const envelope = audioContext.createGain();
+      envelope.gain.setValueAtTime(0.0001, startTime);
+      envelope.gain.exponentialRampToValueAtTime(0.16, startTime + 0.016);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.78);
+      envelope.connect(audioContext.destination);
+
+      const oscillator = audioContext.createOscillator();
+      oscillator.type = 'triangle';
+      oscillator.frequency.setValueAtTime(frequency, startTime);
+      oscillator.connect(envelope);
+      oscillator.start(startTime);
+      oscillator.stop(startTime + 0.8);
+      oscillators.push(oscillator);
+      oscillator.addEventListener('ended', () => {
+        oscillator.disconnect();
+        envelope.disconnect();
+        oscillators = oscillators.filter(active => active !== oscillator);
+      }, { once: true });
+    }
+
+    async function playNotes(lowerOnly = false) {
+      if (!AudioContextClass) {
+        setFeedback('This browser cannot play the exercise audio. Try opening the page in a browser with Web Audio support.');
+        return;
+      }
+      stopPlayback();
+      const request = playbackRequest;
+      try {
+        if (!audioContext) audioContext = new AudioContextClass();
+        await audioContext.resume();
+        if (request !== playbackRequest) return;
+        const time = audioContext.currentTime + 0.04;
+        if (lowerOnly) {
+          playTone(round.low, time);
+          return;
+        }
+        const descending = direction.value === 'down';
+        playTone(descending ? round.high : round.low, time);
+        playTone(descending ? round.low : round.high, time + (direction.value === 'together' ? 0 : 0.48));
+        if (!played) {
+          played = true;
+          for (const button of answers.children) button.disabled = false;
+          setFeedback('Choose the interval you heard.');
+        }
+        playButton.textContent = 'Replay notes';
+      } catch (error) {
+        if (request === playbackRequest) setFeedback('Audio could not start. Try pressing Play notes again.');
+      }
+    }
+
+    function checkAnswer(choice, selectedButton) {
+      if (!played || answered) return;
+      answered = true;
+      attempts++;
+      const isCorrect = choice === round.semitones;
+      if (isCorrect) {
+        correct++;
+        streak++;
+        best = Math.max(best, streak);
+      } else {
+        streak = 0;
+      }
+      for (const button of answers.children) {
+        button.disabled = true;
+        if (Number(button.dataset.interval) === round.semitones) button.classList.add('right');
+      }
+      if (!isCorrect) selectedButton.classList.add('picked-wrong');
+      keys.get(round.low).classList.add('first-note');
+      keys.get(round.high).classList.add('second-note');
+      const name = intervals[round.semitones - 1].toLowerCase();
+      const pair = noteName(round.low) + ' and ' + noteName(round.high);
+      const result = isCorrect ? 'Correct. ' : 'You chose ' + intervals[choice - 1].toLowerCase() + '. ';
+      const intervalLabel = (round.semitones === 12 ? 'an ' : 'a ') + name;
+      setFeedback(result + pair + ' are ' + round.semitones + ' semitones apart, ' + intervalLabel + '.', isCorrect ? 'good' : 'miss');
+      document.getElementById('score').textContent = correct + '/' + attempts;
+      document.getElementById('streak').textContent = streak;
+      document.getElementById('best').textContent = best;
+      nextButton.disabled = false;
+      nextButton.focus();
+    }
+
+    playButton.addEventListener('click', () => playNotes());
+    anchorButton.addEventListener('click', () => playNotes(true));
+    nextButton.addEventListener('click', () => {
+      startRound();
+      playButton.focus();
+    });
+    level.addEventListener('change', startRound);
+    direction.addEventListener('change', startRound);
+    document.addEventListener('keydown', event => {
+      if (event.code === 'Space' && !event.repeat && !event.target.closest('button, select, a')) {
+        event.preventDefault();
+        playNotes();
+      }
+    });
+
+    drawKeyboard();
+    startRound();
+  </script>
+</body>
+</html>

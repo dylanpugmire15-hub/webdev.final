@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Dylan Pugmire’s portfolio, selected projects, and résumé.">
+  <title>Dylan Pugmire | Portfolio</title>
+  <link rel="stylesheet" href="assets/portfolio.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html"><span class="monogram" aria-hidden="true">DP</span> Dylan Pugmire</a>
+      <nav aria-label="Main navigation">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="#projects">Projects</a>
+        <a href="resume.html">Résumé</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <p class="overline">BYU student in Provo, Utah</p>
+        <h1 id="page-title">Dylan<br class="name-break"> Pugmire</h1>
+        <p class="intro">I’m studying information systems and computer science. I like building tools that make everyday tasks easier, and I enjoy working with people in English and Spanish.</p>
+        <a class="button" href="resume.html">View résumé</a>
+      </div>
+      <figure class="campus">
+        <img src="assets/byu-campus.webp" width="1500" height="1125" alt="BYU campus in autumn with the Wasatch Mountains behind it">
+        <figcaption>Brigham Young University <span>Provo, Utah</span></figcaption>
+      </figure>
+    </section>
+
+    <section id="projects" class="projects" aria-labelledby="projects-title">
+      <div class="wrap project-grid">
+        <div>
+          <h2 id="projects-title">Selected projects</h2>
+          <p>A couple of things I’ve built while learning Python.</p>
+        </div>
+        <div class="project-list">
+          <article>
+            <h3>Expense &amp; Budget Analyzer</h3>
+            <p>Imports expenses from a CSV or takes them by hand, groups spending by category and month, and shows how much is left in the budget.</p>
+            <span>Python · CSV file handling</span>
+          </article>
+          <article>
+            <h3>Web Data &amp; Visualization</h3>
+            <p>Extracts data from HTML tables and turns it into charts and CSV files. A request guard checks the domain and robots.txt rules before following a link.</p>
+            <span>Python · Beautiful Soup · Matplotlib</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Dylan Pugmire</span>
+      <a href="https://commons.wikimedia.org/wiki/File:BYU_mountain_view.JPG">Campus photo by Pastelitodepapa</a>
+    </div>
+  </footer>
+</body>
+</html>

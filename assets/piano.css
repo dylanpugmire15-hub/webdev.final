@@ -1,0 +1,91 @@
+:root {
+  color-scheme: dark;
+  --background: #111d24;
+  --panel: #1a2b33;
+  --ivory: #fff7e9;
+  --muted: #c4d0d3;
+  --gold: #f8be82;
+  --line: #405059;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.15rem; }
+body { margin: 0; background-color: var(--background); color: var(--ivory); font: 1rem/1.65 system-ui, sans-serif; }
+a { color: var(--gold); text-underline-offset: .22em; }
+a:hover { color: #ffdaa9; }
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
+p, h1, h2, h3 { margin: 0; }
+p, li { color: var(--muted); }
+h1, h2, .brand { font-family: Georgia, serif; }
+h1, h2 { font-weight: normal; line-height: 1; letter-spacing: -.055em; }
+h1 { max-width: 11ch; font-size: clamp(3.2rem, 6.8vw, 6.2rem); }
+h2 { font-size: clamp(2.1rem, 4.4vw, 3.55rem); }
+h3 { color: var(--ivory); font-size: 1.04rem; }
+img { display: block; width: 100%; height: auto; }
+.wrap { width: min(100% - 4rem, 71rem); margin-inline: auto; }
+.skip { position: absolute; top: .5rem; left: .5rem; background: var(--background); padding: .5rem 1rem; translate: 0 -160%; z-index: 4; }
+.skip:focus { translate: 0 0; }
+.piano-header { border-bottom: 1px solid var(--line); }
+.nav-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.3rem; }
+.nav-row nav, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1.35rem; }
+.nav-row a { color: var(--ivory); text-decoration: none; font-weight: 600; }
+.nav-row a:hover { color: var(--gold); }
+.nav-row .brand { font-size: 1.5rem; font-weight: normal; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+  align-items: center;
+  gap: clamp(1.6rem, 4.4vw, 4rem);
+  padding-block: clamp(2.2rem, 5.7vw, 5rem);
+}
+.hero-copy p { max-width: 40ch; margin-top: 1.2rem; font-size: 1.1rem; }
+.hero-photo { overflow: hidden; border: 1px solid #697373; border-radius: .75rem; }
+.hero-photo img { aspect-ratio: 1.24; object-fit: cover; object-position: 49% 50%; }
+.actions { margin-top: 1.4rem; gap: .65rem; }
+.button { display: inline-block; padding: .68rem 1rem; border-radius: .43rem; text-decoration: none; font-weight: 700; }
+.primary, .primary:hover { background: var(--gold); color: #1f241f; }
+.primary:hover { background: #ffdaa9; }
+.outline { border: 1px solid #738188; color: var(--ivory); }
+.routine {
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 1.8rem 3.5rem;
+  background: var(--panel);
+  border-radius: .8rem;
+  border: 1px solid var(--line);
+  padding: clamp(1.3rem, 4vw, 3rem);
+}
+.routine-intro p, .section-intro p { margin-top: .8rem; }
+.routine-steps ol { margin: 0; padding-left: 1.6rem; }
+.routine-steps ol > li + li { margin-top: .85rem; }
+.routine-steps ol > li::marker { color: var(--gold); font-weight: 700; }
+.routine-steps h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .65rem; }
+.routine-steps span { color: var(--gold); font-size: .84rem; font-weight: 500; }
+.routine-steps ul { margin: .2rem 0 .2rem; padding-left: 1.15rem; }
+.media-section { margin-top: clamp(2.3rem, 6vw, 4.65rem); }
+.section-intro { margin-bottom: 1.1rem; max-width: 48rem; }
+.video-frame, .chart-frame { overflow: hidden; border-radius: .7rem; border: 1px solid var(--line); }
+.video-frame { max-width: 54rem; background: #080c0e; }
+iframe { display: block; width: 100%; border: 0; }
+.video-frame iframe { aspect-ratio: 16 / 9; min-height: 200px; }
+.chart-frame { max-width: 700px; background: #fff; }
+.chart-frame iframe { height: 630px; }
+.source-link { margin-top: .55rem; }
+.piano-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.6rem;
+  margin-top: 3rem;
+  padding-block: 1.1rem;
+  border-top: 1px solid var(--line);
+  font-size: .94rem;
+}
+@media (max-width: 740px) {
+  .wrap { width: min(100% - 2rem, 71rem); }
+  .hero, .routine { grid-template-columns: 1fr; }
+  .hero-photo img { aspect-ratio: 1.65; }
+  .nav-row { align-items: flex-start; flex-direction: column; gap: .25rem; padding-block: .65rem; }
+  .nav-row nav { gap: .3rem 1.05rem; }
+}
+@media (max-width: 540px) {
+  .chart-frame iframe { height: 1727px; }
+}
